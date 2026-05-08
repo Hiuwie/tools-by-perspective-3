@@ -1,0 +1,16 @@
+RewriteEngine On
+RewriteBase /api/
+
+# Scan sessions API routes.
+RewriteRule ^scan-sessions/?$ scan-sessions.php [QSA,L]
+RewriteRule ^scan-sessions/([A-Za-z0-9_-]+)/complete/?$ scan-sessions.php?session=$1&action=complete [QSA,L]
+RewriteRule ^scan-sessions/([A-Za-z0-9_-]+)/?$ scan-sessions.php?session=$1 [QSA,L]
+
+# Signature sessions API routes.
+RewriteRule ^signature-sessions/?$ signature-sessions.php [QSA,L]
+RewriteRule ^signature-sessions/([A-Za-z0-9_-]+)/complete/?$ signature-sessions.php?session=$1&action=complete [QSA,L]
+RewriteRule ^signature-sessions/([A-Za-z0-9_-]+)/?$ signature-sessions.php?session=$1 [QSA,L]
+
+# Export counter API routes.
+RewriteRule ^exports/?$ exports.php [QSA,L]
+RewriteRule ^exports/reset/?$ exports.php?action=reset [QSA,L]

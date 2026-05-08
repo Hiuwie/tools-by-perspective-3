@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Perspective Signature Helper Test Page</title>
+    <style>
+      :root {
+        --ink: #1e232a;
+        --muted: #64707c;
+        --line: #d5dee6;
+        --card: rgba(255, 255, 255, 0.92);
+        --brand: #ff5f3a;
+        --brand-deep: #d74b2a;
+        --surface: #f5f8fb;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at top left, rgba(255, 95, 58, 0.18), transparent 32%),
+          linear-gradient(180deg, #fff8f5 0%, #f3f7fa 52%, #ecf2f6 100%);
+      }
+
+      main {
+        width: min(1080px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 32px 0 64px;
+      }
+
+      .hero,
+      .card {
+        background: var(--card);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        border-radius: 24px;
+        box-shadow: 0 24px 60px rgba(30, 35, 42, 0.12);
+        backdrop-filter: blur(10px);
+      }
+
+      .hero {
+        padding: 28px;
+        margin-bottom: 18px;
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--brand-deep);
+        letter-spacing: 0.16em;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        margin-bottom: 10px;
+        font-size: clamp(2rem, 4vw, 3.4rem);
+        line-height: 0.96;
+      }
+
+      .hero p,
+      .card p,
+      .helper-list li,
+      .event-log {
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .card {
+        padding: 22px;
+      }
+
+      .field-stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      .field-label {
+        font-weight: 700;
+        font-size: 0.96rem;
+      }
+
+      .field-help {
+        margin-top: -4px;
+        font-size: 0.88rem;
+      }
+
+      .file-input,
+      .fake-button,
+      .ghost-button {
+        min-height: 44px;
+        border-radius: 14px;
+        font-size: 0.95rem;
+      }
+
+      .file-input {
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .fake-button,
+      .ghost-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        padding: 0 16px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .fake-button {
+        background: linear-gradient(135deg, var(--brand) 0%, var(--brand-deep) 100%);
+        color: #fff;
+      }
+
+      .ghost-button {
+        background: #fff;
+        border: 1px solid var(--line);
+        color: var(--ink);
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .preview-box,
+      .canvas-box,
+      .event-log {
+        border-radius: 18px;
+        border: 1px dashed var(--line);
+        background: linear-gradient(180deg, #fff, var(--surface));
+      }
+
+      .preview-box {
+        min-height: 120px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .preview-box img {
+        max-width: 100%;
+        max-height: 88px;
+        object-fit: contain;
+      }
+
+      .preview-placeholder {
+        text-align: center;
+        font-size: 0.9rem;
+      }
+
+      .canvas-box {
+        padding: 14px;
+      }
+
+      canvas {
+        width: 100%;
+        height: 190px;
+        display: block;
+        border-radius: 14px;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(249, 251, 252, 0.96)),
+          repeating-linear-gradient(
+            0deg,
+            transparent 0,
+            transparent 37px,
+            rgba(213, 222, 230, 0.75) 37px,
+            rgba(213, 222, 230, 0.75) 38px
+          );
+        touch-action: none;
+      }
+
+      .helper-list {
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      .event-log {
+        margin-top: 18px;
+        padding: 18px;
+        min-height: 110px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.86rem;
+        white-space: pre-wrap;
+      }
+
+      @media (max-width: 860px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        main {
+          width: min(100vw - 24px, 1080px);
+          padding: 24px 0 48px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Perspective POV</p>
+        <h1>Signature Helper Test Bench</h1>
+        <p>
+          This page exists to test the browser extension locally before trying it on a real portal.
+          The extension should prefer the signature upload areas below, ignore the profile photo
+          field, and leave the canvas-style area as a manual fallback.
+        </p>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <h2>1. Standard Signature Upload</h2>
+          <div class="field-stack">
+            <label class="field-label" for="signatureUpload">Upload signature image</label>
+            <p class="field-help">The helper should strongly prefer this field.</p>
+            <input
+              id="signatureUpload"
+              class="file-input"
+              name="signatureUpload"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+            />
+            <div class="preview-box" data-preview="signatureUpload">
+              <span class="preview-placeholder">No signature selected yet</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>2. Hidden Signature Field</h2>
+          <div class="field-stack">
+            <label class="field-label" for="applicantSignature">Applicant signature</label>
+            <p class="field-help">
+              This mimics sites that hide the real file input behind a custom upload button.
+            </p>
+            <label class="fake-button" for="applicantSignature">Choose signature file</label>
+            <input
+              id="applicantSignature"
+              class="visually-hidden"
+              name="applicantSignature"
+              type="file"
+              accept="image/*"
+            />
+            <div class="preview-box" data-preview="applicantSignature">
+              <span class="preview-placeholder">Nothing uploaded through the custom button yet</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>3. Non-signature Upload</h2>
+          <div class="field-stack">
+            <label class="field-label" for="profilePhoto">Profile photo</label>
+            <p class="field-help">
+              This field is here to make sure the helper does not blindly target every image input.
+            </p>
+            <input
+              id="profilePhoto"
+              class="file-input"
+              name="profilePhoto"
+              type="file"
+              accept="image/*"
+            />
+            <div class="preview-box" data-preview="profilePhoto">
+              <span class="preview-placeholder">No profile image selected</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>4. Canvas-style Signer Fallback</h2>
+          <p>
+            The extension should not auto-fill this section. It is here so you can confirm the
+            manual fallback flow with <strong>Copy PNG</strong> or <strong>Download</strong>.
+          </p>
+          <div class="canvas-box">
+            <canvas id="demoCanvas" aria-label="Fake canvas-style signer"></canvas>
+          </div>
+          <p class="field-help">
+            Draw here if you want, but the extension should treat this area as unsupported for
+            direct auto-fill.
+          </p>
+        </article>
+      </section>
+
+      <section class="card" style="margin-top: 18px;">
+        <h2>Quick checklist</h2>
+        <ol class="helper-list">
+          <li>Open the extension popup and save a signature.</li>
+          <li>On this page, click the floating <strong>Use signature</strong> helper.</li>
+          <li>Use <strong>Use best match</strong> and confirm one of the signature previews updates.</li>
+          <li>Try <strong>Highlight</strong> on each detected field.</li>
+          <li>Use <strong>Copy PNG</strong> or <strong>Download</strong> to test the fallback path.</li>
+        </ol>
+      </section>
+
+      <section id="eventLog" class="event-log" aria-live="polite">
+Waiting for upload activity...
+      </section>
+    </main>
+
+    <script>
+      const logEl = document.getElementById('eventLog');
+      const trackedInputs = Array.from(document.querySelectorAll('input[type="file"]'));
+      const canvas = document.getElementById('demoCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasState = { drawing: false, strokes: [] };
+
+      function appendLog(message) {
+        const time = new Date().toLocaleTimeString();
+        const line = `[${time}] ${message}`;
+        logEl.textContent =
+          logEl.textContent.trim() === 'Waiting for upload activity...'
+            ? line
+            : `${logEl.textContent}\n${line}`;
+      }
+
+      function renderPreview(input) {
+        const preview = document.querySelector(`[data-preview="${input.id}"]`);
+        if (!preview) return;
+
+        const file = input.files?.[0];
+        if (!file) {
+          preview.innerHTML = '<span class="preview-placeholder">No file selected</span>';
+          return;
+        }
+
+        appendLog(`${input.id} received file "${file.name}" (${file.type || 'unknown type'})`);
+
+        if (!file.type.startsWith('image/')) {
+          preview.innerHTML = `<span class="preview-placeholder">${file.name}</span>`;
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          preview.innerHTML = `<img alt="${file.name}" src="${reader.result}" />`;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      trackedInputs.forEach((input) => {
+        input.addEventListener('change', () => renderPreview(input));
+      });
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        canvas.width = Math.floor(rect.width * ratio);
+        canvas.height = Math.floor(rect.height * ratio);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(ratio, ratio);
+        redrawCanvas();
+      }
+
+      function redrawCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#1e232a';
+        ctx.lineWidth = 2.2;
+
+        canvasState.strokes.forEach((stroke) => {
+          if (!stroke.length) return;
+          ctx.beginPath();
+          ctx.moveTo(stroke[0].x, stroke[0].y);
+          for (let i = 1; i < stroke.length; i += 1) {
+            ctx.lineTo(stroke[i].x, stroke[i].y);
+          }
+          ctx.stroke();
+        });
+      }
+
+      function getPoint(event) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: event.clientX - rect.left,
+          y: event.clientY - rect.top,
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (event) => {
+        canvasState.drawing = true;
+        canvas.setPointerCapture?.(event.pointerId);
+        canvasState.strokes.push([getPoint(event)]);
+        redrawCanvas();
+      });
+
+      canvas.addEventListener('pointermove', (event) => {
+        if (!canvasState.drawing) return;
+        canvasState.strokes[canvasState.strokes.length - 1].push(getPoint(event));
+        redrawCanvas();
+      });
+
+      function stopDrawing(event) {
+        if (!canvasState.drawing) return;
+        canvasState.drawing = false;
+        canvas.releasePointerCapture?.(event.pointerId);
+        appendLog('Canvas-style signer was used. This should stay a manual fallback case.');
+      }
+
+      canvas.addEventListener('pointerup', stopDrawing);
+      canvas.addEventListener('pointercancel', stopDrawing);
+      window.addEventListener('resize', resizeCanvas);
+
+      resizeCanvas();
+    </script>
+  </body>
+</html>
